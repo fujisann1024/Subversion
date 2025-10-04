@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  svn:
+    build: .
+    container_name: svnserve
+    ports:
+      - "3690:3690" # ホスト側は必要に応じて変更可
+    environment:
+      # 起動時に初期作成するリポジトリ名（カンマ区切りOK）
+      INIT_REPOS: "project,library"
+      # SVNの認証領域名（クライアントに表示される）
+      REALM: "SVN Repository"
+      # 初期ユーザーを1名だけ追加する場合に便利（任意）
+      SVN_USER: "alice"
+      SVN_PASSWORD: "alicepass"
+    volumes:
+      # リポジトリの実体（永続化）
+      - ./data/repos:/var/svn/repos
+      # テンプレ（上書きしたい場合はここ書き換え）
+      - ./conf:/etc/svn/templates:ro
+    restart: unless-stopped
